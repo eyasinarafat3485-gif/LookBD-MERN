@@ -11,7 +11,7 @@ export function CategoryCarousel({
   isLoading = false,
 }: CategoryCarouselProps) {
   return (
-    <section className="max-w-7xl mx-auto m:px-1 py-8">
+    <section className="max-w-7xl mx-auto sm:px-1 py-8">
       <div className="flex items-center gap-4 mb-5">
         <div className="flex-1 h-px bg-slate-300" />
         <h2 className="text-lg sm:text-xl font-heading font-bold uppercase tracking-wide text-ink">
@@ -42,7 +42,7 @@ export function CategoryCarousel({
             <Link
               key={cat._id}
               to={`/category/${cat.slug}`}
-              className="group bg-white border border-slate-300 hover:border-primary rounded-[2px] overflow-hidden flex flex-col transition-all hover:shadow-sm"
+              className="group bg-white border border-primary rounded-[2px] overflow-hidden flex flex-col transition-all hover:shadow-sm"
             >
               <div className="w-full aspect-square overflow-hidden bg-white p-2 flex items-center justify-center">
                 {cat.image?.url ? (
