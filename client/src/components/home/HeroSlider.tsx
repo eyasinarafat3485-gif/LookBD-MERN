@@ -75,7 +75,7 @@ export function HeroSlider() {
   }, [isTransitioning]);
 
   return (
-    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 pt-2">
+    <section className=" w-full mx-auto px-1 pt-2">
       <div className="grid grid-cols-1 lg:grid-cols-[2.9fr_1fr] gap-2.5">
         {/* Left Main Carousel */}
         <div className="relative overflow-hidden rounded-[6px] bg-neutral-100">
@@ -89,7 +89,7 @@ export function HeroSlider() {
               <Link
                 key={idx}
                 to={slide.to}
-                className="relative w-full shrink-0 h-[220px] sm:h-[340px] lg:h-[420px] overflow-hidden block"
+                className="relative w-full shrink-0 h-[220px] sm:h-[340px] lg:h-[480px] overflow-hidden block"
               >
                 <img
                   src={slide.image}
@@ -146,7 +146,8 @@ export function HeroSlider() {
             <img
               src="https://lookbd.borbila.net/wp-content/uploads/2026/05/2-2-scaled.jpg"
               alt="Jacket Collection"
-              className="w-full h-[140px] sm:h-[180px] lg:h-[205px] object-cover hover:scale-[1.02] transition-transform"
+              // className="w-full h-[140px] sm:h-[180px] lg:h-[205px] object-cover hover:scale-[1.02] transition-transform"
+              className="w-full h-[160px] sm:h-[200px] lg:h-[235px] object-cover hover:scale-[1.02] transition-transform"
             />
           </Link>
           <Link
@@ -156,7 +157,8 @@ export function HeroSlider() {
             <img
               src="https://lookbd.borbila.net/wp-content/uploads/2026/05/1-2-scaled.jpg"
               alt="New Arrival"
-              className="w-full h-[140px] sm:h-[180px] lg:h-[205px] object-cover hover:scale-[1.02] transition-transform"
+              // className="w-full h-[140px] sm:h-[180px] lg:h-[205px] object-cover hover:scale-[1.02] transition-transform"
+              className="w-full h-[160px] sm:h-[200px] lg:h-[235px] object-cover hover:scale-[1.02] transition-transform"
             />
           </Link>
         </div>

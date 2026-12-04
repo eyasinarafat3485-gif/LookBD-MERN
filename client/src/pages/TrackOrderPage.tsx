@@ -52,7 +52,7 @@ export function TrackOrderPage() {
   };
 
   return (
-    <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-12">
+    <div className=" w-full mx-auto px-1 sm:px-4 py-12">
       <div className="max-w-lg mx-auto bg-white border border-slate-200 rounded-lg p-6 sm:p-8 shadow-sm">
         <h1 className="text-2xl font-heading font-bold text-ink mb-2">
           Track Your Order

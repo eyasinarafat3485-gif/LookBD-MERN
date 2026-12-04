@@ -1,71 +1,17 @@
 import { Link } from 'react-router-dom';
 import type { Category } from '../../types/store.types.ts';
 
-const FALLBACK_CATEGORIES = [
-  {
-    name: 'Women',
-    slug: 'women',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/2-4.jpg',
-  },
-  {
-    name: 'Wallet',
-    slug: 'wallet',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/2-5.jpg',
-  },
-  {
-    name: 'Sunglasses',
-    slug: 'sunglasses',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/1-4.jpg',
-  },
-  {
-    name: 'Scarf',
-    slug: 'scarf',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/1-3.jpg',
-  },
-  {
-    name: 'Men',
-    slug: 'men',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/2-6.jpg',
-  },
-  {
-    name: 'Bag',
-    slug: 'bag',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/0001__DSC5788_efy9xvz.jpg',
-  },
-  {
-    name: 'Accessories',
-    slug: 'accessories',
-    img: 'https://lookbd.borbila.net/wp-content/uploads/2026/05/3.jpg',
-  },
-];
-
-function resolveCategoryImage(cat: Category): string {
-  if (cat.image?.url) return cat.image.url;
-  const hay = `${cat.slug} ${cat.name}`.toLowerCase();
-  const matched = FALLBACK_CATEGORIES.find(
-    (f) => f.slug === cat.slug || hay.includes(f.slug)
-  );
-  return matched?.img || FALLBACK_CATEGORIES[0].img;
+interface CategoryCarouselProps {
+  categories: Category[];
+  isLoading?: boolean;
 }
 
-export function CategoryCarousel({ categories }: { categories: Category[] }) {
-  const items =
-    categories.length > 0
-      ? categories.map((c) => ({
-        id: c._id,
-        name: c.name,
-        slug: c.slug,
-        img: resolveCategoryImage(c),
-      }))
-      : FALLBACK_CATEGORIES.map((c) => ({
-        id: c.slug,
-        name: c.name,
-        slug: c.slug,
-        img: c.img,
-      }));
-
+export function CategoryCarousel({
+  categories,
+  isLoading = false,
+}: CategoryCarouselProps) {
   return (
-    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
+    <section className="w-full px-1 sm:px-4 py-8">
       <div className="flex items-center gap-4 mb-5">
         <div className="flex-1 h-px bg-slate-300" />
         <h2 className="text-lg sm:text-xl font-heading font-bold uppercase tracking-wide text-ink">
@@ -74,27 +20,52 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
         <div className="flex-1 h-px bg-slate-300" />
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3">
-        {items.map((cat) => (
-          <Link
-            key={cat.id}
-            to={`/category/${cat.slug}`}
-            className="group bg-white border border-slate-300 hover:border-primary rounded-[2px] overflow-hidden flex flex-col transition-all hover:shadow-sm"
-          >
-            <div className="w-full aspect-square overflow-hidden bg-white p-2 flex items-center justify-center">
-              <img
-                src={cat.img}
-                alt={cat.name}
-                loading="lazy"
-                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-              />
+      {isLoading ? (
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          {Array.from({ length: 7 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="bg-white border border-slate-200 rounded-[2px] overflow-hidden animate-pulse"
+            >
+              <div className="w-full aspect-square bg-slate-200" />
+              <div className="h-8 bg-slate-300" />
             </div>
-            <div className="bg-primary group-hover:bg-primary-hover text-white text-center py-2 px-2 text-xs sm:text-sm font-semibold transition-colors">
-              {cat.name}
-            </div>
-          </Link>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : categories.length === 0 ? (
+        <p className="text-center text-sm text-ink-muted py-4">
+          No categories available.
+        </p>
+      ) : (
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          {categories.map((cat) => (
+            <Link
+              key={cat._id}
+              to={`/category/${cat.slug}`}
+              className="group bg-white border border-slate-300 hover:border-primary rounded-[2px] overflow-hidden flex flex-col transition-all hover:shadow-sm"
+            >
+              <div className="w-full aspect-square overflow-hidden bg-white p-2 flex items-center justify-center">
+                {cat.image?.url ? (
+                  <img
+                    src={cat.image.url}
+                    alt={cat.name}
+                    loading="lazy"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <span className="text-lg font-heading font-bold text-primary">
+                    {cat.name.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+              </div>
+
+              <div className="bg-primary group-hover:bg-primary-hover text-white text-center py-2 px-2 text-xs sm:text-sm font-semibold transition-colors">
+                {cat.name}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -22,9 +22,9 @@ export function HomePage() {
       setIsLoading(true);
       try {
         const [catsRes, featuredRes, offersRes, recentRes] = await Promise.allSettled([
-          catalogService.getCategories(true),
+          catalogService.getCategories(),
           catalogService.getProducts({ featured: true, limit: 8 }),
-          catalogService.getProducts({ offer: true, limit: 4 }),
+          catalogService.getProducts({ offer: true, limit: 6 }),
           catalogService.getProducts({ sort: 'newest', limit: 8 }),
         ]);
 
@@ -64,13 +64,13 @@ export function HomePage() {
     <div>
       <HeroSlider />
       {loadError && (
-        <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 pt-6">
+        <div className=" w-full mx-auto px-1 sm:px-4 pt-6">
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded">
             {loadError}
           </div>
         </div>
       )}
-      <CategoryCarousel categories={categories} />
+      <CategoryCarousel categories={categories} isLoading={isLoading} />
       <ProductSection
         title="Featured Products"
         viewAllTo="/shop"

@@ -157,7 +157,7 @@ export function AccountPage() {
       </div>
 
       {/* Two-Column Dashboard */}
-      <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
+      <div className="w-full mx-auto px-3 sm:px-4 py-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
         {/* Left Navigation Buttons */}
         <aside className="space-y-1.5">
           {sidebarItems.map((item) => {
@@ -167,11 +167,10 @@ export function AccountPage() {
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`w-full py-3 px-4 text-sm font-semibold text-center rounded-[2px] transition-colors ${
-                  active
-                    ? 'bg-black text-white'
-                    : 'bg-primary hover:bg-primary-hover text-white'
-                }`}
+                className={`w-full py-3 px-4 text-sm font-semibold text-center rounded-[2px] transition-colors ${active
+                  ? 'bg-black text-white'
+                  : 'bg-primary hover:bg-primary-hover text-white'
+                  }`}
               >
                 {item.label}
               </button>

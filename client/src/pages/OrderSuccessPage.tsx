@@ -9,7 +9,7 @@ export function OrderSuccessPage() {
   const order = (location.state as { order?: OrderRecord } | null)?.order;
 
   return (
-    <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-14">
+    <div className=" w-full mx-auto px-1 sm:px-4 py-14">
       <div className="max-w-lg mx-auto bg-white border border-slate-200 rounded-lg p-8 text-center shadow-sm">
         <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
         <h1 className="text-2xl font-heading font-bold text-ink mb-2">

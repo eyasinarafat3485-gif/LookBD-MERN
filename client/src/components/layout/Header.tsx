@@ -20,9 +20,8 @@ export function Header() {
   const { setSearchModalOpen, setMobileMenuOpen } = useUI();
 
   return (
-    // <header className="sticky top-0 z-40 bg-primary text-white shadow-sm">
     <header className="relative bg-primary text-white shadow-sm">
-      <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-4">
+      <div className="w-[99%] mx-auto h-16 flex items-center justify-between gap-4">
         {/* Mobile Hamburger */}
         <button
           type="button"
