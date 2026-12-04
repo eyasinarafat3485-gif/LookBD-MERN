@@ -109,18 +109,3 @@ export const orderService = {
     return res.data.data;
   },
 };
-
-export const wishlistService = {
-  async getWishlist() {
-    const res = await apiClient.get<{ success: boolean; data: { products: import('../types/store.types.ts').Product[] } }>('/wishlist');
-    return res.data.data.products;
-  },
-
-  async addProduct(productId: string) {
-    await apiClient.post(`/wishlist/${productId}`);
-  },
-
-  async removeProduct(productId: string) {
-    await apiClient.delete(`/wishlist/${productId}`);
-  },
-};

@@ -11,7 +11,6 @@ const MOBILE_LINKS = [
   { to: '/category/accessories', label: 'Accessories' },
   { to: '/offer', label: 'Deals & Offers' },
   { to: '/track-order', label: 'Track Order' },
-  { to: '/wishlist', label: 'Wishlist' },
   { to: '/cart', label: 'Shopping Cart' },
 ];
 

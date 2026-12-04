@@ -1,9 +1,8 @@
-import { Heart, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext.tsx';
 import { useUI } from '../../contexts/UIContext.tsx';
-import { useWishlist } from '../../contexts/WishlistContext.tsx';
 import type { Product } from '../../types/store.types.ts';
 import {
   formatPrice,
@@ -15,7 +14,6 @@ import { RatingStars } from '../common/RatingStars.tsx';
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
-  const { isInWishlist, toggleWishlist } = useWishlist();
   const { showToast } = useUI();
   const [adding, setAdding] = useState(false);
 
@@ -25,7 +23,6 @@ export function ProductCard({ product }: { product: Product }) {
     'https://placehold.co/600x600?text=LookBD';
   const effectivePrice = getEffectivePrice(product.regularPrice, product.salePrice);
   const discount = getDiscountPercent(product.regularPrice, product.salePrice);
-  const wishlisted = isInWishlist(product._id);
 
   const handleAddToCart = async () => {
     if (product.stock <= 0) return;
@@ -67,23 +64,10 @@ export function ProductCard({ product }: { product: Product }) {
         )}
 
         {product.stock <= 0 && (
-          <span className="absolute top-2.5 right-10 bg-black text-white text-[11px] font-semibold px-2 py-0.5 rounded-[2px]">
+          <span className="absolute top-2.5 right-2.5 bg-black text-white text-[11px] font-semibold px-2 py-0.5 rounded-[2px]">
             Out of Stock
           </span>
         )}
-
-        <button
-          type="button"
-          onClick={() => void toggleWishlist(product)}
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-sm"
-          aria-label="Toggle wishlist"
-        >
-          <Heart
-            className={`w-4 h-4 ${
-              wishlisted ? 'fill-primary text-primary' : 'text-ink-muted'
-            }`}
-          />
-        </button>
       </div>
 
       <div className="p-3.5 flex-1 flex flex-col text-center">

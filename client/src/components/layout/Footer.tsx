@@ -51,7 +51,6 @@ export function Footer() {
             <li><Link to="/my-account" className="hover:underline">My Account</Link></li>
             <li><Link to="/track-order" className="hover:underline">Track Order</Link></li>
             <li><Link to="/cart" className="hover:underline">Shopping Cart</Link></li>
-            <li><Link to="/wishlist" className="hover:underline">Wishlist</Link></li>
             <li><Link to="/checkout" className="hover:underline">Checkout</Link></li>
           </ul>
         </div>

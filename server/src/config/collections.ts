@@ -7,6 +7,5 @@ export const COLLECTIONS = {
   ORDERS: 'orders',
   ORDER_TRACKING_OTPS: 'order_tracking_otps',
   REVIEWS: 'reviews',
-  WISHLISTS: 'wishlists',
   COUPONS: 'coupons',
 } as const;

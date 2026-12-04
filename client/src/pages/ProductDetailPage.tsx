@@ -1,4 +1,4 @@
-import { Heart, ShoppingCart, Zap } from 'lucide-react';
+import { ShoppingCart, Zap } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../components/common/Button.tsx';
@@ -8,7 +8,6 @@ import { RatingStars } from '../components/common/RatingStars.tsx';
 import { ProductGrid } from '../components/product/ProductGrid.tsx';
 import { useCart } from '../contexts/CartContext.tsx';
 import { useUI } from '../contexts/UIContext.tsx';
-import { useWishlist } from '../contexts/WishlistContext.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { catalogService } from '../services/catalogService.ts';
 import type { Product, Review } from '../types/store.types.ts';
@@ -24,7 +23,6 @@ export function ProductDetailPage() {
   const navigate = useNavigate();
   const { addItem } = useCart();
   const { isAuthenticated } = useAuth();
-  const { isInWishlist, toggleWishlist } = useWishlist();
   const { showToast } = useUI();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -268,18 +266,6 @@ export function ProductDetailPage() {
               <Zap className="w-4 h-4" />
               Buy Now
             </Button>
-            <button
-              type="button"
-              onClick={() => void toggleWishlist(product)}
-              className="p-2.5 border border-slate-300 rounded-[2px] hover:border-primary"
-              aria-label="Wishlist"
-            >
-              <Heart
-                className={`w-5 h-5 ${
-                  isInWishlist(product._id) ? 'fill-primary text-primary' : 'text-ink-muted'
-                }`}
-              />
-            </button>
           </div>
         </div>
       </div>

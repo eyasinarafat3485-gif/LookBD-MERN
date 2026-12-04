@@ -65,11 +65,6 @@ export async function ensureIndexes(): Promise<void> {
       { key: { productId: 1, userId: 1 }, unique: true },
     ]),
 
-    // Wishlists
-    db.collection(COLLECTIONS.WISHLISTS).createIndexes([
-      { key: { userId: 1 }, unique: true },
-    ]),
-
     // Coupons
     db.collection(COLLECTIONS.COUPONS).createIndexes([
       { key: { code: 1 }, unique: true },

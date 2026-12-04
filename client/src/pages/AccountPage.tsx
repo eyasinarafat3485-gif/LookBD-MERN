@@ -231,22 +231,16 @@ export function AccountPage() {
                 </button>
                 .
               </p>
-              <div className="pt-2 flex flex-wrap gap-3">
-                <Link
-                  to="/wishlist"
-                  className="px-4 py-2.5 bg-black text-white text-xs font-bold uppercase rounded-[2px]"
-                >
-                  My Wishlist
-                </Link>
-                {user?.role === 'admin' && (
+              {user?.role === 'admin' && (
+                <div className="pt-2 flex flex-wrap gap-3">
                   <Link
                     to="/admin"
                     className="px-4 py-2.5 bg-primary text-white text-xs font-bold uppercase rounded-[2px]"
                   >
                     Admin Dashboard
                   </Link>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
 

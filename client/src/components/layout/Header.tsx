@@ -1,9 +1,8 @@
-import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.ts';
 import { useCart } from '../../contexts/CartContext.tsx';
 import { useUI } from '../../contexts/UIContext.tsx';
-import { useWishlist } from '../../contexts/WishlistContext.tsx';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -19,7 +18,6 @@ export function Header() {
   const { isAuthenticated } = useAuth();
   const { itemCount, setDrawerOpen } = useCart();
   const { setSearchModalOpen, setMobileMenuOpen } = useUI();
-  const { items: wishlistItems } = useWishlist();
 
   return (
     // <header className="sticky top-0 z-40 bg-primary text-white shadow-sm">
@@ -73,19 +71,6 @@ export function Header() {
           >
             <Search className="w-5 h-5" />
           </button>
-
-          <Link
-            to="/wishlist"
-            className="hidden sm:inline-flex relative p-2 text-white hover:opacity-85 transition-opacity"
-            aria-label="Wishlist"
-          >
-            <Heart className="w-5 h-5" />
-            {wishlistItems.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-black text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                {wishlistItems.length}
-              </span>
-            )}
-          </Link>
 
           <Link
             to={isAuthenticated ? '/my-account' : '/login'}
