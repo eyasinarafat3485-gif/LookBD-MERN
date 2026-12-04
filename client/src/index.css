@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --lookbd-primary: #F85606;
+  --lookbd-primary-hover: #DD4F08;
+  --lookbd-accent: #F8C200;
+  --lookbd-ink: #0E1B12;
+  --lookbd-muted: #556B5D;
+  --lookbd-surface: #FFFFFF;
+  --lookbd-surface-soft: #F7FBF8;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
