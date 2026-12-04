@@ -65,7 +65,7 @@ export function CartPage() {
   return (
     <div className="w-full bg-white">
       {/* Top Banner Header (Matches image) */}
-      <div className="w-full bg-[#FFF2EE] border-t-4 border-[#FF5A00] py-10 text-center mb-10">
+      <div className="w-full bg-[#FDF2EC] border-t-4 border-orange-100 py-7 text-center mb-10">
         <h1 className="text-3xl sm:text-4xl font-heading font-bold text-black">
           Cart
         </h1>

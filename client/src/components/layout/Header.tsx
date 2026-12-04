@@ -42,14 +42,14 @@ export function Header() {
         </Link>
 
         {/* Desktop Center Navigation */}
-        <nav className="hidden lg:flex items-center gap-6">
+        <nav className="hidden lg:flex items-center gap-8">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.to === '/'}
               className={({ isActive }) =>
-                `text-[15px] font-semibold transition-opacity ${isActive
+                `text-[17px] font-medium transition-opacity ${isActive
                   ? 'text-white underline underline-offset-4'
                   : 'text-white/95 hover:text-white hover:opacity-85'
                 }`
