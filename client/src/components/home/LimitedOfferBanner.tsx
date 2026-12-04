@@ -12,7 +12,7 @@ export function LimitedOfferBanner({
   isLoading = false,
 }: LimitedOfferBannerProps) {
   return (
-    <section className="w-full mx-auto px-1 py-8">
+    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
       <div className="bg-surface-soft border border-slate-200 px-4 py-2.5 mb-4 flex items-center justify-between">
         <h2 className="text-lg sm:text-xl font-heading font-bold text-ink">
           Limited Offers
@@ -34,7 +34,7 @@ export function LimitedOfferBanner({
             src="https://lookbd.borbila.net/wp-content/uploads/2026/05/Blue-White-Minimalist-9.9-Super-Sale-Instagram-Story-scaled.jpg"
             alt="Limited Offers Banner"
             loading="lazy"
-            className="w-full h-full object-cover hover:scale-[1.02] transition-transform"
+            className="w-full max-h-[580px] object-cover hover:scale-[1.02] transition-transform"
           />
         </Link>
         <div>

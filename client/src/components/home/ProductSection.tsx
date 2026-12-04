@@ -16,7 +16,7 @@ export function ProductSection({
   isLoading = false,
 }: ProductSectionProps) {
   return (
-    <section className="w-full mx-auto px-1 py-8">
+    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
       <div className="flex items-center justify-between mb-5 border-b border-slate-200 pb-3">
         <h2 className="text-xl sm:text-2xl font-heading font-bold text-ink mx-auto">
           {title}

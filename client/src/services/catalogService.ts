@@ -69,10 +69,16 @@ export const catalogService = {
     return { reviews: res.data.data, meta: res.data.meta };
   },
 
-  async submitReview(productId: string, rating: number, comment: string): Promise<Review> {
+  async submitReview(
+    productId: string,
+    rating: number,
+    comment: string,
+    name?: string,
+    email?: string
+  ): Promise<Review> {
     const res = await apiClient.post<{ success: boolean; data: Review }>(
       `/products/${productId}/reviews`,
-      { rating, comment }
+      { rating, comment, name, email }
     );
     return res.data.data;
   },

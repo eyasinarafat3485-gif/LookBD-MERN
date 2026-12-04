@@ -13,29 +13,33 @@ export class ReviewService {
 
   async createReview(input: {
     productId: string;
-    userId: string;
+    userId: string | null;
     userName: string;
+    userEmail?: string | null;
     rating: number;
     comment: string;
   }) {
-    if (!ObjectId.isValid(input.productId) || !ObjectId.isValid(input.userId)) {
-      throw new ApiError(400, 'Invalid identifier');
+    if (!ObjectId.isValid(input.productId)) {
+      throw new ApiError(400, 'Invalid productId');
     }
     const productObjId = new ObjectId(input.productId);
-    const userObjId = new ObjectId(input.userId);
+    const userObjId =
+      input.userId && ObjectId.isValid(input.userId)
+        ? new ObjectId(input.userId)
+        : null;
 
     const product = await productRepository.findById(input.productId);
     if (!product) throw new ApiError(404, 'Product not found');
 
-    const isVerifiedPurchase = await reviewRepository.hasDeliveredPurchase(
-      userObjId,
-      productObjId
-    );
+    const isVerifiedPurchase = userObjId
+      ? await reviewRepository.hasDeliveredPurchase(userObjId, productObjId)
+      : false;
 
     const review = await reviewRepository.create({
       productId: productObjId,
       userId: userObjId,
       userName: input.userName,
+      userEmail: input.userEmail ?? null,
       rating: input.rating,
       comment: input.comment,
       isVerifiedPurchase,

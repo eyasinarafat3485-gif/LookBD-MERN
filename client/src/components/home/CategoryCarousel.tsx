@@ -39,27 +39,33 @@ const FALLBACK_CATEGORIES = [
   },
 ];
 
+function resolveCategoryImage(cat: Category): string {
+  if (cat.image?.url) return cat.image.url;
+  const hay = `${cat.slug} ${cat.name}`.toLowerCase();
+  const matched = FALLBACK_CATEGORIES.find(
+    (f) => f.slug === cat.slug || hay.includes(f.slug)
+  );
+  return matched?.img || FALLBACK_CATEGORIES[0].img;
+}
+
 export function CategoryCarousel({ categories }: { categories: Category[] }) {
   const items =
     categories.length > 0
       ? categories.map((c) => ({
-          id: c._id,
-          name: c.name,
-          slug: c.slug,
-          img:
-            c.image?.url ||
-            FALLBACK_CATEGORIES.find((f) => f.slug === c.slug)?.img ||
-            '',
-        }))
+        id: c._id,
+        name: c.name,
+        slug: c.slug,
+        img: resolveCategoryImage(c),
+      }))
       : FALLBACK_CATEGORIES.map((c) => ({
-          id: c.slug,
-          name: c.name,
-          slug: c.slug,
-          img: c.img,
-        }));
+        id: c.slug,
+        name: c.name,
+        slug: c.slug,
+        img: c.img,
+      }));
 
   return (
-    <section className="w-full mx-auto px-1 py-8">
+    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
       <div className="flex items-center gap-4 mb-5">
         <div className="flex-1 h-px bg-slate-300" />
         <h2 className="text-lg sm:text-xl font-heading font-bold uppercase tracking-wide text-ink">
@@ -76,18 +82,12 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
             className="group bg-white border border-slate-300 hover:border-primary rounded-[2px] overflow-hidden flex flex-col transition-all hover:shadow-sm"
           >
             <div className="w-full aspect-square overflow-hidden bg-white p-2 flex items-center justify-center">
-              {cat.img ? (
-                <img
-                  src={cat.img}
-                  alt={cat.name}
-                  loading="lazy"
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                />
-              ) : (
-                <span className="text-lg font-heading font-bold text-primary">
-                  {cat.name.slice(0, 2).toUpperCase()}
-                </span>
-              )}
+              <img
+                src={cat.img}
+                alt={cat.name}
+                loading="lazy"
+                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+              />
             </div>
             <div className="bg-primary group-hover:bg-primary-hover text-white text-center py-2 px-2 text-xs sm:text-sm font-semibold transition-colors">
               {cat.name}

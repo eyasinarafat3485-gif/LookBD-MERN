@@ -40,7 +40,7 @@ const TESTIMONIALS = [
 
 export function CustomerReviews() {
   return (
-    <section className="w-full mx-auto px-1 py-10">
+    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-10">
       <h2 className="text-xl sm:text-2xl font-heading font-bold text-ink text-center mb-6 capitalize">
         Customer Reviews
       </h2>

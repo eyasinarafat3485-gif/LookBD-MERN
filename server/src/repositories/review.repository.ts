@@ -5,8 +5,9 @@ import { COLLECTIONS } from '../config/collections.js';
 export interface ReviewDocument {
   _id: ObjectId;
   productId: ObjectId;
-  userId: ObjectId;
+  userId: ObjectId | null;
   userName: string;
+  userEmail?: string | null;
   rating: number;
   comment: string;
   isVerifiedPurchase: boolean;

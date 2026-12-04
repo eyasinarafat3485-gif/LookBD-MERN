@@ -47,7 +47,7 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="w-full mx-auto px-1 py-12">
+      <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-12">
         <EmptyState
           title="Your cart is empty"
           description="Looks like you haven't added any items to your cart yet."
@@ -64,7 +64,7 @@ export function CartPage() {
   const total = Math.max(0, subtotal - discountAmount);
 
   return (
-    <div className="w-full mx-auto px-1 py-8">
+    <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
       <h1 className="text-2xl sm:text-3xl font-heading font-bold text-ink mb-6">
         Shopping Cart
       </h1>

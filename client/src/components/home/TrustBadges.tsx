@@ -25,7 +25,7 @@ const BADGES = [
 
 export function TrustBadges() {
   return (
-    <section className="w-full mx-auto px-1 py-10">
+    <section className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-10">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {BADGES.map((b) => {
           const Icon = b.icon;

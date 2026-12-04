@@ -59,11 +59,20 @@ export async function ensureIndexes(): Promise<void> {
       { key: { orderNumber: 1, phone: 1 } },
     ]),
 
-    // Reviews
-    db.collection(COLLECTIONS.REVIEWS).createIndexes([
-      { key: { productId: 1, createdAt: -1 } },
-      { key: { productId: 1, userId: 1 }, unique: true },
-    ]),
+    // Reviews (replace old non-partial index if present)
+    db.collection(COLLECTIONS.REVIEWS)
+      .dropIndex('productId_1_userId_1')
+      .catch(() => {})
+      .then(() =>
+        db.collection(COLLECTIONS.REVIEWS).createIndexes([
+          { key: { productId: 1, createdAt: -1 } },
+          {
+            key: { productId: 1, userId: 1 },
+            unique: true,
+            partialFilterExpression: { userId: { $type: 'objectId' } },
+          },
+        ])
+      ),
 
     // Coupons
     db.collection(COLLECTIONS.COUPONS).createIndexes([

@@ -2,8 +2,8 @@ import type { Request, Response } from 'express';
 import { reviewService } from '../services/review.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendPaginated, sendSuccess } from '../utils/apiResponse.js';
-import { ApiError } from '../utils/ApiError.js';
 import {
+  assertEmail,
   assertNonEmptyString,
   assertNumberRange,
   assertValidObjectId,
@@ -27,8 +27,6 @@ export const getProductReviews = asyncHandler(async (req: Request, res: Response
 });
 
 export const createProductReview = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user) throw new ApiError(401, 'Authentication required');
-
   const productId = assertValidObjectId(
     req.params.productId,
     'productId'
@@ -37,10 +35,18 @@ export const createProductReview = asyncHandler(async (req: Request, res: Respon
   const rating = assertNumberRange(body.rating, 'rating', 1, 5, true);
   const comment = assertNonEmptyString(body.comment, 'comment', 3, 1000);
 
+  const userName = req.user
+    ? req.user.name
+    : assertNonEmptyString(body.name, 'name', 2, 80);
+  const userEmail = req.user
+    ? req.user.email
+    : assertEmail(body.email, 'email');
+
   const created = await reviewService.createReview({
     productId,
-    userId: req.user.id,
-    userName: req.user.name,
+    userId: req.user?.id ?? null,
+    userName,
+    userEmail,
     rating,
     comment,
   });

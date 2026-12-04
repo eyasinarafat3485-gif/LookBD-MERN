@@ -39,7 +39,7 @@ export function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="w-full mx-auto px-1 py-12">
+      <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-12">
         <EmptyState
           title="Your cart is empty"
           description="Add products to your cart before proceeding to checkout."
@@ -86,7 +86,7 @@ export function CheckoutPage() {
   };
 
   return (
-    <div className="w-full mx-auto px-1 py-8">
+    <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
       <h1 className="text-2xl sm:text-3xl font-heading font-bold text-ink mb-2">
         Checkout
       </h1>

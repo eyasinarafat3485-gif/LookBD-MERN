@@ -99,7 +99,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
       : 'Shop';
 
   return (
-    <div className="w-full mx-auto px-1 py-8">
+    <div className="max-w-[1320px] w-full mx-auto px-3 sm:px-4 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-bold text-ink">
