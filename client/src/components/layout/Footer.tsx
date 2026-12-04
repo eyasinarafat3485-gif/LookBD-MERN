@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 export function Footer() {
   return (
     <footer className="bg-primary text-white mt-16">
-      <div className=" w-full mx-auto px-1 sm:px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className=" max-w-7xl mx-auto sm:px-1 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {/* Brand Column */}
         <div>
           <Link to="/" className="inline-block mb-3">
@@ -86,7 +86,7 @@ export function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="w-full mx-auto px-1 sm:px-4">
+      <div className="max-w-7xl mx-auto sm:px-1">
         <div className="border-t border-dashed border-white/50 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/95">
           <p>© 2026 LookBD</p>
           <p>

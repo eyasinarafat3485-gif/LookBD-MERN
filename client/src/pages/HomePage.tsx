@@ -64,7 +64,7 @@ export function HomePage() {
     <div>
       <HeroSlider />
       {loadError && (
-        <div className=" w-full mx-auto px-1 sm:px-4 pt-6">
+        <div className=" max-w-7xl mx-auto sm:px-1 pt-6">
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded">
             {loadError}
           </div>

@@ -12,7 +12,7 @@ export function LimitedOfferBanner({
   isLoading = false,
 }: LimitedOfferBannerProps) {
   return (
-    <section className=" w-full mx-auto px-1 sm:px-4 py-8">
+    <section className=" max-w-7xl mx-auto sm:px-1 py-8">
       <div className="bg-[#FDF2EC] px-4 py-2.5 mb-4 flex items-center justify-between">
         <h2 className="text-lg sm:text-xl font-heading font-bold text-ink">
           Limited Offers

@@ -23,38 +23,9 @@ const BADGES = [
   },
 ];
 
-// export function TrustBadges() {
-//   return (
-//     <section className=" w-full mx-auto px-1 sm:px-4 py-10">
-//       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-//         {BADGES.map((b) => {
-//           const Icon = b.icon;
-//           return (
-//             <div
-//               key={b.title}
-//               className="bg-surface-soft border border-slate-200 rounded-lg p-5 flex items-start gap-3.5"
-//             >
-//               <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-//                 <Icon className="w-5 h-5" />
-//               </div>
-//               <div>
-//                 <h3 className="text-base font-heading font-bold text-ink">
-//                   {b.title}
-//                 </h3>
-//                 <p className="text-xs text-ink-muted mt-0.5">{b.desc}</p>
-//               </div>
-//             </div>
-//           );
-//         })}
-//       </div>
-//     </section>
-//   );
-// }
-
-
 export function TrustBadges() {
   return (
-    <section className="w-full mx-auto px-1 sm:px-4 py-10">
+    <section className="max-w-7xl mx-auto sm:px-1 py-10">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {BADGES.map((b) => {
           const Icon = b.icon;

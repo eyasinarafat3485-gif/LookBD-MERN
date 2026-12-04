@@ -21,7 +21,7 @@ export function Header() {
 
   return (
     <header className="relative bg-primary text-white shadow-sm">
-      <div className="w-[99%] mx-auto h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-1 sm:px-1 h-16 flex items-center justify-between gap-4">
         {/* Mobile Hamburger */}
         <button
           type="button"

@@ -46,7 +46,7 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="w-full mx-auto px-1 sm:px-4 py-12">
+      <div className="max-w-7xl mx-auto sm:px-1 py-12">
         <EmptyState
           title="Your cart is empty"
           description="Looks like you haven't added any items to your cart yet."

@@ -3,7 +3,7 @@ import { Button } from '../components/common/Button.tsx';
 
 export function NotFoundPage() {
   return (
-    <div className=" w-full mx-auto px-1 sm:px-4 py-20 text-center">
+    <div className=" max-w-7xl mx-auto sm:px-1 py-20 text-center">
       <h1 className="text-5xl font-heading font-extrabold text-primary mb-3">
         404
       </h1>

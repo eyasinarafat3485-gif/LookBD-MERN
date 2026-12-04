@@ -26,7 +26,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className=" w-full mx-auto px-1 sm:px-4 py-12">
+    <div className="max-w-7xl mx-auto sm:px-1 py-12">
       <div className="max-w-md mx-auto bg-white border border-slate-200 rounded-lg p-6 sm:p-8 shadow-sm">
         <h1 className="text-2xl font-heading font-bold text-ink mb-1">Login</h1>
         <p className="text-sm text-ink-muted mb-6">

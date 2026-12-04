@@ -150,14 +150,14 @@ export function AccountPage() {
   return (
     <div>
       {/* Page Header Banner */}
-      <div className="bg-[#FDF2EC] py-7 px-4 text-center border-b border-orange-100">
+      <div className="bg-[#FDF2EC] max-w-7xl mx-auto py-7 px-4 text-center border-b border-orange-100">
         <h1 className="text-2xl sm:text-3xl font-heading font-extrabold uppercase tracking-wide text-ink">
           My Account
         </h1>
       </div>
 
       {/* Two-Column Dashboard */}
-      <div className="w-full mx-auto px-3 sm:px-4 py-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
+      <div className="max-w-7xl mx-auto sm:px-1 py-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
         {/* Left Navigation Buttons */}
         <aside className="space-y-1.5">
           {sidebarItems.map((item) => {

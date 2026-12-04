@@ -11,7 +11,7 @@ export function CategoryCarousel({
   isLoading = false,
 }: CategoryCarouselProps) {
   return (
-    <section className="w-full px-1 sm:px-4 py-8">
+    <section className="max-w-7xl mx-auto m:px-1 py-8">
       <div className="flex items-center gap-4 mb-5">
         <div className="flex-1 h-px bg-slate-300" />
         <h2 className="text-lg sm:text-xl font-heading font-bold uppercase tracking-wide text-ink">
