@@ -73,7 +73,7 @@ export function AdminCouponsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-heading font-bold">Coupons Management</h1>
+      <h1 className="text-lg sm:text-2xl font-heading font-bold text-ink whitespace-nowrap">Coupons Management</h1>
 
       <form
         onSubmit={handleCreate}
@@ -132,11 +132,10 @@ export function AdminCouponsPage() {
               <button
                 type="button"
                 onClick={() => void handleToggle(c)}
-                className={`text-xs font-bold px-2.5 py-1 rounded ${
-                  c.isActive
+                className={`text-xs font-bold px-2.5 py-1 rounded ${c.isActive
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-slate-100 text-ink-muted border border-slate-200'
-                }`}
+                  }`}
               >
                 {c.isActive ? 'Active' : 'Inactive'}
               </button>

@@ -65,11 +65,11 @@ export function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-heading font-bold">Categories</h1>
+      <h1 className="text-lg sm:text-2xl font-heading font-bold text-ink whitespace-nowrap">Categories</h1>
 
       <form
         onSubmit={handleCreate}
-        className="bg-white border border-slate-200 rounded-lg p-5 flex flex-wrap items-center gap-3"
+        className="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3"
       >
         <input
           type="text"
@@ -77,27 +77,36 @@ export function AdminCategoriesPage() {
           placeholder="Category Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="px-3 py-2 border border-slate-300 rounded text-sm flex-1 min-w-[180px]"
+          className="px-3 py-2 border border-slate-300 rounded text-sm w-full sm:flex-1 sm:min-w-[180px]"
         />
-        <label className="inline-flex items-center gap-1.5 text-xs font-semibold">
-          <input
-            type="checkbox"
-            checked={isFeatured}
-            onChange={(e) => setIsFeatured(e.target.checked)}
-          />
-          Featured
-        </label>
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold text-primary cursor-pointer px-3 py-2 border border-slate-300 rounded">
-          <Upload className="w-3.5 h-3.5" />
-          {image ? 'Image Ready' : 'Upload Image'}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            onChange={(e) => void handleUpload(e.target.files?.[0])}
-          />
-        </label>
-        <Button type="submit" isLoading={saving}>
+
+        <div className="flex items-center justify-between sm:justify-start gap-3">
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isFeatured}
+              onChange={(e) => setIsFeatured(e.target.checked)}
+            />
+            Featured
+          </label>
+
+          <label className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-primary cursor-pointer px-3 py-2 border border-slate-300 rounded hover:bg-slate-50 transition-colors">
+            <Upload className="w-3.5 h-3.5" />
+            {image ? 'Image Ready' : 'Upload Image'}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => void handleUpload(e.target.files?.[0])}
+            />
+          </label>
+        </div>
+
+        <Button
+          type="submit"
+          isLoading={saving}
+          className="w-full sm:w-auto justify-center"
+        >
           Add Category
         </Button>
       </form>

@@ -64,9 +64,10 @@ export function CartPage() {
 
   return (
     <div className="w-full bg-white">
-      {/* Top Banner Header (Matches image) */}
-      <div className="w-full bg-[#FDF2EC] border-t-4 border-orange-100 py-7 text-center mb-10">
-        <h1 className="text-3xl sm:text-4xl font-heading font-bold text-black">
+      {/* Top Banner Header */}
+      <div className="w-full bg-[#FDF2EC] border-t-4 border-orange-100 py-4 text-center mb-10">
+        {/* <h1 className="text-3xl sm:text-4xl font-heading font-bold text-black"> */}
+        <h1 className="text-lg sm:text-2xl font-heading font-bold ">
           Cart
         </h1>
       </div>
@@ -75,11 +76,84 @@ export function CartPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-          {/* Left Column: Product Table + Coupon Box */}
+          {/* Left Column: Product List/Table + Coupon Box */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Cart Table Box */}
-            <div className="border border-gray-200 rounded-md bg-white overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[600px]">
+            {/* Cart Items Box */}
+            <div className="border border-gray-200 rounded-md bg-white overflow-hidden">
+              {/* 1. Mobile Compact Card View (কোনো Horizontal Scroll ছাড়া) */}
+              <div className="md:hidden divide-y divide-gray-200">
+                {items.map((item) => (
+                  <div
+                    key={`${item.productId}-${JSON.stringify(item.variant ?? {})}`}
+                    className="p-4 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-16 h-16 object-contain border border-gray-100 rounded p-1 shrink-0"
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to={`/product/${item.slug}`}
+                          className="text-sm text-[#FF5A00] hover:underline font-medium leading-snug block"
+                        >
+                          {item.title}
+                        </Link>
+                        {item.variant && Object.keys(item.variant).length > 0 && (
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            {Object.entries(item.variant)
+                              .map(([k, v]) => `${k}: ${v}`)
+                              .join(', ')}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500 mt-1">
+                          Unit Price:{' '}
+                          <span className="font-semibold text-black">
+                            {formatPrice(item.unitPrice)}
+                          </span>
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => void removeItem(item.productId, item.variant)}
+                        className="text-gray-500 hover:text-red-600 transition-colors p-1 shrink-0"
+                        aria-label="Remove item"
+                      >
+                        <X className="w-4 h-4 stroke-[2.5]" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-gray-600 font-medium">Qty:</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={item.stock}
+                          value={item.quantity}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value, 10);
+                            if (!isNaN(val) && val >= 1 && val <= item.stock) {
+                              void updateQuantity(item.productId, val, item.variant);
+                            }
+                          }}
+                          className="w-16 px-2.5 py-1 border border-gray-300 rounded-[3px] text-sm text-black focus:outline-none focus:border-[#FF5A00]"
+                        />
+                      </div>
+
+                      <div className="text-sm font-bold text-black">
+                        Subtotal: {formatPrice(item.unitPrice * item.quantity)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* 2. Desktop & Tablet Table View */}
+              <table className="hidden md:table w-full text-left border-collapse">
                 <thead>
                   <tr className="text-sm font-bold text-black">
                     <th className="py-5 pl-6 pr-2 w-12"></th>
@@ -167,22 +241,22 @@ export function CartPage() {
             </div>
 
             {/* Separate Coupon Box (Below Table) */}
-            <div className="border border-gray-200 rounded-md bg-white p-5">
+            <div className="border border-gray-200 rounded-md bg-white p-3.5 sm:p-5">
               <form
                 onSubmit={handleApplyCoupon}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4"
+                className="flex items-center gap-2 sm:gap-4"
               >
                 <input
                   type="text"
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value)}
                   placeholder="Coupon code"
-                  className="flex-1 max-w-md px-4 py-2.5 border border-gray-400 rounded-[3px] text-sm bg-white focus:outline-none focus:border-[#FF5A00]"
+                  className="flex-1 min-w-0 sm:max-w-md px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-400 rounded-[3px] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#FF5A00]"
                 />
                 <button
                   type="submit"
                   disabled={applyingCoupon}
-                  className="px-10 py-2.5 border border-[#FF5A00] text-[#FF5A00] hover:bg-[#FF5A00] hover:text-white transition-colors rounded-[3px] text-sm font-bold disabled:opacity-50"
+                  className="px-4 sm:px-10 py-2 sm:py-2.5 border border-[#FF5A00] text-[#FF5A00] hover:bg-[#FF5A00] hover:text-white transition-colors rounded-[3px] text-xs sm:text-sm font-bold disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {applyingCoupon ? 'Applying...' : 'Apply coupon'}
                 </button>

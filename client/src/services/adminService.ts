@@ -67,12 +67,14 @@ export const adminService = {
     return res.data.data;
   },
 
-  async getProducts(page = 1, search = '') {
+  async getProducts(page = 1, search = '', limit = 10) {
     const res = await apiClient.get<{
       success: boolean;
       data: Product[];
       meta: PaginationMeta;
-    }>('/admin/products', { params: { page, limit: 20, search: search || undefined } });
+    }>('/admin/products', {
+      params: { page, limit, search: search || undefined },
+    });
     return { products: res.data.data, meta: res.data.meta };
   },
 

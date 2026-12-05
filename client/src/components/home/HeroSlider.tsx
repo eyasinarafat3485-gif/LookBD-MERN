@@ -75,8 +75,7 @@ export function HeroSlider() {
   }, [isTransitioning]);
 
   return (
-    // <section className=" w-full mx-auto px-1 pt-2">
-    <section className="max-w-7xl mx-auto sm:px-1 pt-3">
+    <section className="max-w-7xl mx-auto sm:px-1 pt-2">
       <div className="grid grid-cols-1 lg:grid-cols-[2.9fr_1fr] gap-2.5">
         {/* Left Main Carousel */}
         <div className="relative overflow-hidden rounded-[6px] bg-neutral-100">

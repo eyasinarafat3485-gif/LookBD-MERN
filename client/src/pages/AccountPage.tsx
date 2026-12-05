@@ -150,8 +150,8 @@ export function AccountPage() {
   return (
     <div>
       {/* Page Header Banner */}
-      <div className="bg-[#FDF2EC] max-w-7xl mx-auto py-7 px-4 text-center border-b border-orange-100">
-        <h1 className="text-2xl sm:text-3xl font-heading font-extrabold uppercase tracking-wide text-ink">
+      <div className="bg-[#FDF2EC] max-w-7xl mx-auto py-4 px-4 text-center border-b border-orange-100">
+        <h1 className="text-lg sm:text-2xl font-heading font-bold ">
           My Account
         </h1>
       </div>

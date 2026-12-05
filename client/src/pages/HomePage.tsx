@@ -23,9 +23,9 @@ export function HomePage() {
       try {
         const [catsRes, featuredRes, offersRes, recentRes] = await Promise.allSettled([
           catalogService.getCategories(),
-          catalogService.getProducts({ featured: true, limit: 8 }),
+          catalogService.getProducts({ featured: true, limit: 10 }),
           catalogService.getProducts({ offer: true, limit: 6 }),
-          catalogService.getProducts({ sort: 'newest', limit: 8 }),
+          catalogService.getProducts({ sort: 'newest', limit: 10 }),
         ]);
 
         if (cancelled) return;

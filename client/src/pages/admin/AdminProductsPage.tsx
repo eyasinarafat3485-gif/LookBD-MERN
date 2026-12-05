@@ -1,4 +1,4 @@
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../../components/common/Button.tsx';
 import { Modal } from '../../components/common/Modal.tsx';
@@ -7,6 +7,8 @@ import { adminService } from '../../services/adminService.ts';
 import type { Brand, Category, ImageAsset, Product } from '../../types/store.types.ts';
 import { extractApiError, formatPrice } from '../../utils/formatters.ts';
 
+const ITEMS_PER_PAGE = 10;
+
 export function AdminProductsPage() {
   const { showToast } = useUI();
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,6 +16,11 @@ export function AdminProductsPage() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
 
   // Form state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -32,27 +39,33 @@ export function AdminProductsPage() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const loadAll = async () => {
+  const loadAll = async (page = currentPage) => {
     setLoading(true);
     try {
       const [prodRes, cats, brs] = await Promise.all([
-        adminService.getProducts(1),
+        adminService.getProducts(page, '', ITEMS_PER_PAGE),
         adminService.getCategories(),
         adminService.getBrands(),
       ]);
-      setProducts(prodRes.products);
+
+      setProducts(prodRes.products || []);
+      setTotalPages(Math.max(1, prodRes.meta?.totalPages ?? 1));
+      setTotalProducts(prodRes.meta?.total ?? prodRes.products?.length ?? 0);
+
       setCategories(cats);
       setBrands(brs);
     } catch {
       setProducts([]);
+      setTotalPages(1);
+      setTotalProducts(0);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadAll();
-  }, []);
+    void loadAll(currentPage);
+  }, [currentPage]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -132,7 +145,7 @@ export function AdminProductsPage() {
         showToast('Product created', 'success');
       }
       setIsModalOpen(false);
-      await loadAll();
+      await loadAll(currentPage);
     } catch (err) {
       showToast(extractApiError(err, 'Save failed'), 'error');
     } finally {
@@ -155,93 +168,233 @@ export function AdminProductsPage() {
   const handleDelete = async (id: string) => {
     try {
       await adminService.deleteProduct(id);
-      setProducts((prev) => prev.filter((p) => p._id !== id));
       showToast('Product deleted', 'success');
+
+      if (products.length === 1 && currentPage > 1) {
+        setCurrentPage((prev) => prev - 1);
+      } else {
+        await loadAll(currentPage);
+      }
     } catch (err) {
       showToast(extractApiError(err, 'Failed to delete product'), 'error');
     }
   };
 
+  const startItem = totalProducts === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
+  const endItem = Math.min(currentPage * ITEMS_PER_PAGE, totalProducts);
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-heading font-bold text-ink">
+    <div className="space-y-5">
+      {/* Single-Line Responsive Header */}
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-2xl font-heading font-bold text-ink whitespace-nowrap">
           Products & Inventory
         </h1>
-        <Button onClick={openCreate}>
-          <Plus className="w-4 h-4" />
+        <Button
+          onClick={openCreate}
+          className="text-xs sm:text-sm px-3 py-2 sm:px-4 sm:py-2.5 whitespace-nowrap shrink-0"
+        >
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Add Product
         </Button>
       </div>
 
       {loading ? (
         <p className="text-sm text-ink-muted">Loading products...</p>
+      ) : products.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-sm text-ink-muted">
+          No products found.
+        </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-surface-soft border-b border-slate-200 text-xs uppercase text-ink-muted">
-              <tr>
-                <th className="px-4 py-3">Product</th>
-                <th className="px-4 py-3">SKU</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Stock</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {products.map((p) => (
-                <tr key={p._id}>
-                  <td className="px-4 py-3 font-semibold">{p.title}</td>
-                  <td className="px-4 py-3 text-xs text-ink-muted">{p.sku}</td>
-                  <td className="px-4 py-3 font-bold text-primary">
+        <div className="space-y-4">
+          {/* 1. Mobile Card View (কোনো Horizontal Scroll ছাড়া) */}
+          <div className="grid grid-cols-1 gap-3 md:hidden">
+            {products.map((p) => (
+              <div
+                key={p._id}
+                className="bg-white border border-slate-200 rounded-lg p-3.5 space-y-3 shadow-xs"
+              >
+                {/* Title & SKU */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-sm text-slate-900 leading-snug">
+                      {p.title}
+                    </h3>
+                    <span className="inline-block text-[11px] font-mono text-ink-muted mt-0.5">
+                      SKU: {p.sku}
+                    </span>
+                  </div>
+
+                  <div className="font-bold text-sm text-primary whitespace-nowrap shrink-0">
                     {formatPrice(p.salePrice ?? p.regularPrice)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </div>
+                </div>
+
+                {/* Bottom Row: Stock Control & Actions */}
+                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-ink-muted">Stock:</span>
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => void handleQuickStock(p._id, p.stock - 1)}
-                        className="px-2 py-0.5 border border-slate-300 rounded text-xs"
+                        className="w-6 h-6 flex items-center justify-center border border-slate-300 rounded text-xs font-bold hover:bg-slate-100"
                       >
                         -
                       </button>
                       <span
-                        className={`font-bold min-w-[2rem] text-center ${
-                          p.stock <= 5 ? 'text-red-600' : 'text-ink'
-                        }`}
+                        className={`text-xs font-bold min-w-[1.5rem] text-center ${p.stock <= 5 ? 'text-red-600' : 'text-ink'
+                          }`}
                       >
                         {p.stock}
                       </span>
                       <button
                         type="button"
                         onClick={() => void handleQuickStock(p._id, p.stock + 1)}
-                        className="px-2 py-0.5 border border-slate-300 rounded text-xs"
+                        className="w-6 h-6 flex items-center justify-center border border-slate-300 rounded text-xs font-bold hover:bg-slate-100"
                       >
                         +
                       </button>
                     </div>
-                  </td>
-                  <td className="px-4 py-3 text-right space-x-2">
+                  </div>
+
+                  <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
-                      className="text-xs font-semibold text-primary hover:underline"
+                      className="px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 rounded hover:bg-primary/20"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDelete(p._id)}
-                      className="text-red-600 hover:text-red-800 inline-flex align-middle"
+                      className="p-1 text-red-600 hover:text-red-800"
                       aria-label="Delete product"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                  </td>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 2. Desktop & Tablet Table View */}
+          <div className="hidden md:block bg-white border border-slate-200 rounded-lg overflow-hidden">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-surface-soft border-b border-slate-200 text-xs uppercase text-ink-muted">
+                <tr>
+                  <th className="px-4 py-3">Product</th>
+                  <th className="px-4 py-3">SKU</th>
+                  <th className="px-4 py-3">Price</th>
+                  <th className="px-4 py-3">Stock</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {products.map((p) => (
+                  <tr key={p._id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="px-4 py-3 font-semibold">{p.title}</td>
+                    <td className="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">
+                      {p.sku}
+                    </td>
+                    <td className="px-4 py-3 font-bold text-primary whitespace-nowrap">
+                      {formatPrice(p.salePrice ?? p.regularPrice)}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickStock(p._id, p.stock - 1)}
+                          className="px-2 py-0.5 border border-slate-300 rounded text-xs hover:bg-slate-100"
+                        >
+                          -
+                        </button>
+                        <span
+                          className={`font-bold min-w-[2rem] text-center ${p.stock <= 5 ? 'text-red-600' : 'text-ink'
+                            }`}
+                        >
+                          {p.stock}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickStock(p._id, p.stock + 1)}
+                          className="px-2 py-0.5 border border-slate-300 rounded text-xs hover:bg-slate-100"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(p)}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(p._id)}
+                        className="text-red-600 hover:text-red-800 inline-flex align-middle"
+                        aria-label="Delete product"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination Footer (মোবাইল ও ডেস্কটপ উভয় স্ক্রিনে কাজ করবে) */}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-200 rounded-lg text-xs text-ink-muted">
+              <div>
+                Showing <span className="font-semibold text-ink">{startItem}</span> to{' '}
+                <span className="font-semibold text-ink">{endItem}</span> of{' '}
+                <span className="font-semibold text-ink">{totalProducts}</span> products
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-slate-300 rounded bg-white text-ink font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  Prev
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => setCurrentPage(page)}
+                    className={`min-w-[2rem] px-2.5 py-1.5 rounded font-semibold transition-colors ${currentPage === page
+                      ? 'bg-primary text-white'
+                      : 'bg-white border border-slate-300 text-ink hover:bg-slate-50'
+                      }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-slate-300 rounded bg-white text-ink font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

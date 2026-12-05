@@ -99,17 +99,20 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Men category page detection
-  // Special category page detection
   const isMenCategoryPage = categoryParam === 'men';
   const isWomenCategoryPage = categoryParam === 'women';
+  const isAccessoriesCategoryPage = categoryParam === 'accessories';
 
   const isSpecialCategoryPage =
-    isMenCategoryPage || isWomenCategoryPage;
+    isMenCategoryPage ||
+    isWomenCategoryPage ||
+    isAccessoriesCategoryPage;
 
   // URL slug to database category slug mapping
   const categorySlugMap: Record<string, string> = {
     men: 'mens-clothing',
-    women: 'women-collection',
+    women: 'women-wear',
+    accessories: 'accessories',
   };
   const selectedCategory =
     categorySlugMap[categoryParam || ''] ||
@@ -120,7 +123,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [meta, setMeta] = useState<PaginationMeta>({
     page: 1,
-    limit: isSpecialCategoryPage ? 10 : 12,
+    limit: isSpecialCategoryPage ? 10 : 8,
     total: 0,
     totalPages: 1,
   });
@@ -186,7 +189,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
           category: selectedCategory || undefined,
           offer: offersOnly || undefined,
           page,
-          limit: isSpecialCategoryPage ? 10 : 12,
+          limit: isSpecialCategoryPage ? 10 : 8,
           ...(minPriceParam ? { minPrice: Number(minPriceParam) } : {}),
           ...(maxPriceParam ? { maxPrice: Number(maxPriceParam) } : {}),
           ...(stockParam ? { stockStatus: stockParam } : {}),
@@ -203,7 +206,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
           setProducts([]);
           setMeta({
             page,
-            limit: isSpecialCategoryPage ? 10 : 12,
+            limit: isSpecialCategoryPage ? 10 : 8,
             total: 0,
             totalPages: 1,
           });
@@ -305,10 +308,12 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
       ? 'Men'
       : isWomenCategoryPage
         ? 'Women'
-        : selectedCategory
-          ? categories.find((c) => c.slug === selectedCategory)?.name ||
-          selectedCategory.toUpperCase()
-          : 'Shop';
+        : isAccessoriesCategoryPage
+          ? 'Accessories'
+          : selectedCategory
+            ? categories.find((c) => c.slug === selectedCategory)?.name ||
+            selectedCategory.toUpperCase()
+            : 'Shop';
 
   // Reusable Sidebar Filter Content (Normal Shop page only)
   const filterSidebarContent = (
@@ -569,8 +574,8 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
   return (
     <div className="w-full bg-white">
       {/* Page Header */}
-      <div className="w-full bg-[#FDF2EC] border-y border-orange-100 py-7 text-center mb-5 sm:mb-8">
-        <h1 className="text-2xl sm:text-4xl font-heading font-bold text-black">
+      <div className="w-full bg-[#FDF2EC] border-y border-orange-100 py-4 text-center mb-5 sm:mb-8">
+        <h1 className="text-lg sm:text-2xl font-heading font-bold ">
           {pageTitle}
         </h1>
       </div>

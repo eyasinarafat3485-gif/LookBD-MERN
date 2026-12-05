@@ -49,27 +49,32 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-heading font-bold text-ink">
+      <h1 className="text-lg sm:text-2xl font-heading font-bold text-ink whitespace-nowrap">
         Dashboard Overview
       </h1>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
             <div
               key={k.label}
-              className="bg-white border border-slate-200 rounded-lg p-5 flex items-center justify-between"
+              className="bg-white border border-slate-200 rounded-lg p-3.5 sm:p-5 flex items-center justify-between gap-2"
             >
-              <div>
-                <p className="text-xs font-semibold text-ink-muted uppercase">
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-semibold text-ink-muted uppercase truncate">
                   {k.label}
                 </p>
-                <p className="text-2xl font-extrabold text-ink mt-1">{k.value}</p>
+                <p className="text-lg sm:text-2xl font-extrabold text-ink mt-1 truncate">
+                  {k.value}
+                </p>
               </div>
-              <div className={`w-11 h-11 rounded-lg flex items-center justify-center ${k.color}`}>
-                <Icon className="w-5 h-5" />
+              <div
+                className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center shrink-0 ${k.color}`}
+              >
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           );
