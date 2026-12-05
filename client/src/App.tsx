@@ -24,6 +24,7 @@ import { ShopPage } from './pages/ShopPage.tsx';
 import { TrackOrderPage } from './pages/TrackOrderPage.tsx';
 import { AdminRoute } from './routes/AdminRoute.tsx';
 import { ProtectedRoute } from './routes/ProtectedRoute.tsx';
+import { ScrollToTop } from './components/common/ScrollToTop.tsx';
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
       <UIProvider>
         <CartProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route element={<MainLayout />}>
                 <Route path="/" element={<HomePage />} />
