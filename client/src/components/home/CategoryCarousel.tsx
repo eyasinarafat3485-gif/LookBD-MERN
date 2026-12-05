@@ -41,7 +41,14 @@ export function CategoryCarousel({
           {categories.map((cat) => (
             <Link
               key={cat._id}
-              to={`/category/${cat.slug}`}
+              to={`/category/${cat.slug === 'mens-clothing'
+                  ? 'men'
+                  : cat.slug === 'women-collection'
+                    ? 'women'
+                    : cat.slug
+                }`}
+              // to={`/category/${cat.slug === 'mens-clothing' ? 'men' : cat.slug}`}
+              // to={`/category/${cat.slug}`}
               className="group bg-white border border-primary rounded-[2px] overflow-hidden flex flex-col transition-all hover:shadow-sm"
             >
               <div className="w-full aspect-square overflow-hidden bg-white p-2 flex items-center justify-center">

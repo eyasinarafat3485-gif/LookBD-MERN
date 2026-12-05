@@ -13,6 +13,7 @@ interface ShopPageProps {
 // Helper to safely extract product image regardless of backend field name
 function getProductImage(product: Product): string {
   const p = product as unknown as Record<string, unknown>;
+
   if (typeof p.thumbnail === 'string' && p.thumbnail) return p.thumbnail;
   if (typeof p.image === 'string' && p.image) return p.image;
   if (typeof p.coverImage === 'string' && p.coverImage) return p.coverImage;
@@ -21,23 +22,37 @@ function getProductImage(product: Product): string {
 
   if (Array.isArray(p.images) && p.images.length > 0) {
     const first = p.images[0];
+
     if (typeof first === 'string') return first;
-    if (first && typeof first === 'object' && 'url' in first && typeof first.url === 'string') {
+
+    if (
+      first &&
+      typeof first === 'object' &&
+      'url' in first &&
+      typeof first.url === 'string'
+    ) {
       return first.url;
     }
   }
+
   return '';
 }
 
-// Helper to safely extract regular, sale, and range prices without NaN or TS errors
+// Helper to safely extract regular, sale, and range prices
 function getProductPricing(product: Product) {
   const p = product as unknown as Record<string, unknown>;
 
   const toNum = (val: unknown): number | undefined => {
     if (typeof val === 'number' && !isNaN(val)) return val;
-    if (typeof val === 'string' && val.trim() !== '' && !isNaN(Number(val))) {
+
+    if (
+      typeof val === 'string' &&
+      val.trim() !== '' &&
+      !isNaN(Number(val))
+    ) {
       return Number(val);
     }
+
     return undefined;
   };
 
@@ -68,8 +83,6 @@ function getProductPricing(product: Product) {
     salePrice > 0 &&
     salePrice < regularPrice;
 
-  const effectivePrice = hasDiscount ? salePrice! : regularPrice;
-
   return {
     regularPrice,
     salePrice,
@@ -77,7 +90,7 @@ function getProductPricing(product: Product) {
     maxPrice,
     hasRange,
     hasDiscount,
-    effectivePrice,
+    effectivePrice: hasDiscount ? salePrice! : regularPrice,
   };
 }
 
@@ -85,13 +98,33 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
   const { slug: categoryParam } = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // Men category page detection
+  // Special category page detection
+  const isMenCategoryPage = categoryParam === 'men';
+  const isWomenCategoryPage = categoryParam === 'women';
+
+  const isSpecialCategoryPage =
+    isMenCategoryPage || isWomenCategoryPage;
+
+  // URL slug to database category slug mapping
+  const categorySlugMap: Record<string, string> = {
+    men: 'mens-clothing',
+    women: 'women-collection',
+  };
+  const selectedCategory =
+    categorySlugMap[categoryParam || ''] ||
+    categoryParam ||
+    searchParams.get('category') ||
+    '';
+
   const [products, setProducts] = useState<Product[]>([]);
   const [meta, setMeta] = useState<PaginationMeta>({
     page: 1,
-    limit: 12,
+    limit: isSpecialCategoryPage ? 10 : 12,
     total: 0,
     totalPages: 1,
   });
+
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -105,11 +138,10 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
 
   // URL Query States
   const search = searchParams.get('search') || '';
-  const selectedCategory = categoryParam || searchParams.get('category') || '';
   const minPriceParam = searchParams.get('minPrice') || '';
   const maxPriceParam = searchParams.get('maxPrice') || '';
   const stockParam = searchParams.get('stock') || '';
-  const page = Number(searchParams.get('page') || 1);
+  const page = Math.max(1, Number(searchParams.get('page') || 1));
 
   // Local Sidebar Filter States
   const [localSearch, setLocalSearch] = useState(search);
@@ -117,6 +149,11 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
   const [localMinPrice, setLocalMinPrice] = useState(minPriceParam);
   const [localMaxPrice, setLocalMaxPrice] = useState(maxPriceParam);
   const [localStock, setLocalStock] = useState<string>(stockParam);
+
+  // Product grid classes
+  const productGridClass = isSpecialCategoryPage
+    ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4'
+    : 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4';
 
   useEffect(() => {
     setLocalSearch(search);
@@ -126,25 +163,30 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
     setLocalStock(stockParam);
   }, [search, selectedCategory, minPriceParam, maxPriceParam, stockParam]);
 
+  // Load categories only for the normal Shop page
   useEffect(() => {
+    if (isSpecialCategoryPage) return;
+
     void catalogService
       .getCategories()
       .then((cats) => setCategories(cats))
       .catch(() => setCategories([]));
-  }, []);
+  }, [isSpecialCategoryPage]);
 
-  // Fetch 12 products per page
+  // Fetch products
   useEffect(() => {
     let cancelled = false;
+
     async function loadProducts() {
       setIsLoading(true);
+
       try {
         const queryParams = {
           search: search || undefined,
           category: selectedCategory || undefined,
           offer: offersOnly || undefined,
           page,
-          limit: 12,
+          limit: isSpecialCategoryPage ? 10 : 12,
           ...(minPriceParam ? { minPrice: Number(minPriceParam) } : {}),
           ...(maxPriceParam ? { maxPrice: Number(maxPriceParam) } : {}),
           ...(stockParam ? { stockStatus: stockParam } : {}),
@@ -159,27 +201,51 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
       } catch {
         if (!cancelled) {
           setProducts([]);
+          setMeta({
+            page,
+            limit: isSpecialCategoryPage ? 10 : 12,
+            total: 0,
+            totalPages: 1,
+          });
         }
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
 
     void loadProducts();
+
     return () => {
       cancelled = true;
     };
-  }, [search, selectedCategory, offersOnly, page, minPriceParam, maxPriceParam, stockParam]);
+  }, [
+    search,
+    selectedCategory,
+    offersOnly,
+    page,
+    minPriceParam,
+    maxPriceParam,
+    stockParam,
+    isSpecialCategoryPage,
+  ]);
 
-  // Fast client-side refinement for instant price/stock responsiveness
+  // Client-side price/stock refinement
   const displayedProducts = useMemo(() => {
     return products.filter((p) => {
       const { effectivePrice } = getProductPricing(p);
 
-      if (minPriceParam && effectivePrice < Number(minPriceParam)) return false;
-      if (maxPriceParam && effectivePrice > Number(maxPriceParam)) return false;
+      if (minPriceParam && effectivePrice < Number(minPriceParam)) {
+        return false;
+      }
+
+      if (maxPriceParam && effectivePrice > Number(maxPriceParam)) {
+        return false;
+      }
 
       const raw = p as unknown as Record<string, unknown>;
+
       const stockCount =
         typeof raw.stock === 'number'
           ? raw.stock
@@ -196,6 +262,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
 
   const updateQuery = (next: Record<string, string | number | undefined>) => {
     const params = new URLSearchParams(searchParams);
+
     for (const [k, v] of Object.entries(next)) {
       if (v === undefined || v === '') {
         params.delete(k);
@@ -203,11 +270,13 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
         params.set(k, String(v));
       }
     }
+
     setSearchParams(params);
   };
 
   const handleApplyFilter = (e?: FormEvent) => {
     if (e) e.preventDefault();
+
     updateQuery({
       search: localSearch.trim() || undefined,
       category: categoryParam ? undefined : localCategory || undefined,
@@ -216,6 +285,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
       stock: localStock || undefined,
       page: 1,
     });
+
     setMobileFilterOpen(false);
   };
 
@@ -231,12 +301,16 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
 
   const pageTitle = offersOnly
     ? 'Deals & Offers'
-    : selectedCategory
-      ? categories.find((c) => c.slug === selectedCategory)?.name ||
-      selectedCategory.toUpperCase()
-      : 'Shop';
+    : isMenCategoryPage
+      ? 'Men'
+      : isWomenCategoryPage
+        ? 'Women'
+        : selectedCategory
+          ? categories.find((c) => c.slug === selectedCategory)?.name ||
+          selectedCategory.toUpperCase()
+          : 'Shop';
 
-  // Reusable Sidebar Filter Content (Desktop + Mobile Drawer)
+  // Reusable Sidebar Filter Content (Normal Shop page only)
   const filterSidebarContent = (
     <form
       onSubmit={handleApplyFilter}
@@ -244,7 +318,10 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
     >
       {/* Search Products */}
       <div>
-        <h3 className="text-sm font-bold text-gray-900 mb-3">Search Products</h3>
+        <h3 className="text-sm font-bold text-gray-900 mb-3">
+          Search Products
+        </h3>
+
         <div className="flex items-center border border-gray-200 rounded-xl p-1.5 bg-white focus-within:border-gray-400">
           <input
             type="text"
@@ -253,6 +330,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
             placeholder="Find your product..."
             className="w-full px-2.5 py-1.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none"
           />
+
           <button
             type="submit"
             className="w-9 h-9 rounded-lg bg-[#111111] hover:bg-black/85 text-white flex items-center justify-center shrink-0 transition-colors"
@@ -268,11 +346,15 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
         <button
           type="button"
           onClick={() =>
-            setOpenSections((prev) => ({ ...prev, categories: !prev.categories }))
+            setOpenSections((prev) => ({
+              ...prev,
+              categories: !prev.categories,
+            }))
           }
           className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3"
         >
           <span>Categories</span>
+
           <span className="w-6 h-6 rounded-full bg-[#FFF0EB] text-[#FF5A00] flex items-center justify-center">
             {openSections.categories ? (
               <Minus className="w-3.5 h-3.5" />
@@ -287,6 +369,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
             {categories.map((cat) => {
               const isChecked = localCategory === cat.slug;
               const rawCat = cat as unknown as Record<string, unknown>;
+
               const count =
                 typeof rawCat.productCount === 'number'
                   ? rawCat.productCount
@@ -305,17 +388,28 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
                       checked={isChecked}
                       onChange={() => {
                         const nextCat = isChecked ? '' : cat.slug;
+
                         setLocalCategory(nextCat);
+
                         if (!categoryParam) {
-                          updateQuery({ category: nextCat || undefined, page: 1 });
+                          updateQuery({
+                            category: nextCat || undefined,
+                            page: 1,
+                          });
                         }
                       }}
                       className="w-4 h-4 rounded border-gray-300 accent-[#FF5A00] cursor-pointer"
                     />
-                    <span className={isChecked ? 'font-semibold text-black' : ''}>
+
+                    <span
+                      className={
+                        isChecked ? 'font-semibold text-black' : ''
+                      }
+                    >
                       {cat.name}
                     </span>
                   </span>
+
                   {typeof count === 'number' && (
                     <span className="text-[11px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
                       ({count})
@@ -333,11 +427,15 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
         <button
           type="button"
           onClick={() =>
-            setOpenSections((prev) => ({ ...prev, price: !prev.price }))
+            setOpenSections((prev) => ({
+              ...prev,
+              price: !prev.price,
+            }))
           }
           className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3"
         >
           <span>Price Range</span>
+
           <span className="w-6 h-6 rounded-full bg-[#FFF0EB] text-[#FF5A00] flex items-center justify-center">
             {openSections.price ? (
               <Minus className="w-3.5 h-3.5" />
@@ -353,8 +451,10 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 Min
               </label>
+
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-gray-800">৳</span>
+
                 <input
                   type="number"
                   min={0}
@@ -370,8 +470,10 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 Max
               </label>
+
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-gray-800">৳</span>
+
                 <input
                   type="number"
                   min={0}
@@ -391,11 +493,15 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
         <button
           type="button"
           onClick={() =>
-            setOpenSections((prev) => ({ ...prev, stock: !prev.stock }))
+            setOpenSections((prev) => ({
+              ...prev,
+              stock: !prev.stock,
+            }))
           }
           className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3"
         >
           <span>Stock Status</span>
+
           <span className="w-6 h-6 rounded-full bg-[#FFF0EB] text-[#FF5A00] flex items-center justify-center">
             {openSections.stock ? (
               <Minus className="w-3.5 h-3.5" />
@@ -412,21 +518,28 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
                 type="checkbox"
                 checked={localStock === 'in_stock'}
                 onChange={() =>
-                  setLocalStock(localStock === 'in_stock' ? '' : 'in_stock')
+                  setLocalStock(
+                    localStock === 'in_stock' ? '' : 'in_stock',
+                  )
                 }
                 className="w-4 h-4 rounded border-gray-300 accent-[#FF5A00] cursor-pointer"
               />
+
               <span>In Stock</span>
             </label>
+
             <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={localStock === 'out_of_stock'}
                 onChange={() =>
-                  setLocalStock(localStock === 'out_of_stock' ? '' : 'out_of_stock')
+                  setLocalStock(
+                    localStock === 'out_of_stock' ? '' : 'out_of_stock',
+                  )
                 }
                 className="w-4 h-4 rounded border-gray-300 accent-[#FF5A00] cursor-pointer"
               />
+
               <span>Out of Stock</span>
             </label>
           </div>
@@ -441,10 +554,11 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
         >
           Apply Filter
         </button>
+
         <button
           type="button"
           onClick={handleResetAll}
-          className="w-full bg-white hover:bg-gray-50 transition-colors text-gray-800 font-bold text-xs py-3 rounded-lg border border-gray-200"
+          className="w-full bg-white hover:bg-gray-50 transition-colors text-gray-800 font-bold text-xs py-3 rounded-lg border border-gray-200 hover:border-orange-500 cursor-pointer hover:text-orange-500"
         >
           Reset All
         </button>
@@ -454,7 +568,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
 
   return (
     <div className="w-full bg-white">
-      {/* Full-Width Centered Header */}
+      {/* Page Header */}
       <div className="w-full bg-[#FDF2EC] border-y border-orange-100 py-7 text-center mb-5 sm:mb-8">
         <h1 className="text-2xl sm:text-4xl font-heading font-bold text-black">
           {pageTitle}
@@ -462,25 +576,28 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
       </div>
 
       {/* Main Content Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 pb-14">
-        {/* Mobile Orange "Filters" Button */}
-        <div className="flex lg:hidden items-center justify-between mb-4">
-          <button
-            type="button"
-            onClick={() => setMobileFilterOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF5A00] hover:bg-[#e04f00] text-white rounded-md text-xs font-bold shadow-sm transition-colors"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Filters</span>
-          </button>
-        </div>
+      <div className="max-w-7xl mx-auto sm:px-1 pb-14">
+        {/* Mobile Filters Button - Normal Shop Only */}
+        {!isSpecialCategoryPage && (
+          <div className="flex lg:hidden items-center justify-between mb-4">
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF5A00] hover:bg-[#e04f00] text-white rounded-md text-xs font-bold shadow-sm transition-colors"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filters</span>
+            </button>
+          </div>
+        )}
 
-        {/* Mobile Filter Drawer */}
-        {mobileFilterOpen && (
+        {/* Mobile Filter Drawer - Normal Shop Only */}
+        {!isSpecialCategoryPage && mobileFilterOpen && (
           <div className="fixed inset-0 z-50 lg:hidden bg-black/50 flex justify-end">
             <div className="w-80 max-w-full bg-white h-full overflow-y-auto p-4">
               <div className="flex items-center justify-between mb-3">
                 <span className="font-bold text-base">Filters</span>
+
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(false)}
@@ -489,24 +606,35 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
               {filterSidebarContent}
             </div>
           </div>
         )}
 
-        {/* Layout: Left Sidebar (3 cols) + Right Product Grid (9 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          {/* Left Filter Sidebar (Desktop) */}
-          <aside className="hidden lg:block lg:col-span-3">
-            {filterSidebarContent}
-          </aside>
+        {/* Main Layout */}
+        <div
+          className={
+            isSpecialCategoryPage
+              ? 'w-full'
+              : 'grid grid-cols-1 lg:grid-cols-12 gap-7 items-start'
+          }
+        >
+          {/* Desktop Filter Sidebar - Normal Shop Only */}
+          {!isSpecialCategoryPage && (
+            <aside className="hidden lg:block lg:col-span-3">
+              {filterSidebarContent}
+            </aside>
+          )}
 
-          {/* Right Product Grid Area */}
-          <div className="lg:col-span-9">
+          {/* Product Grid Area */}
+          <div className={isSpecialCategoryPage ? 'w-full' : 'lg:col-span-9'}>
             {isLoading ? (
-              /* Loading Skeleton: 2 per row on Mobile, 4 per row on Desktop */
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                {Array.from({ length: 12 }).map((_, idx) => (
+              /* Loading Skeleton */
+              <div className={productGridClass}>
+                {Array.from({
+                  length: isSpecialCategoryPage ? 10 : 12,
+                }).map((_, idx) => (
                   <div
                     key={idx}
                     className="border border-gray-200 rounded-[4px] p-3 sm:p-4 animate-pulse space-y-3"
@@ -519,33 +647,44 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
                 ))}
               </div>
             ) : displayedProducts.length === 0 ? (
+              /* Empty State */
               <div className="border border-gray-200 rounded-lg py-16 text-center">
                 <p className="text-base font-bold text-gray-800 mb-1">
                   No products found
                 </p>
+
                 <p className="text-xs text-gray-500 mb-4">
-                  Try adjusting your search or filter criteria.
+                  {isSpecialCategoryPage
+                    ? 'No products are available in this category yet.'
+                    : 'Try adjusting your search or filter criteria.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={handleResetAll}
-                  className="px-5 py-2 bg-[#FF5A00] text-white text-xs font-bold rounded"
-                >
-                  Reset Filters
-                </button>
+
+                {!isSpecialCategoryPage && (
+                  <button
+                    type="button"
+                    onClick={handleResetAll}
+                    className="px-5 py-2 bg-[#FF5A00] text-white text-xs font-bold rounded"
+                  >
+                    Reset Filters
+                  </button>
+                )}
               </div>
             ) : (
-              /* Product Grid: 2 cards per line on Mobile (grid-cols-2), 4 cards per line on Desktop */
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+              /* Product Grid */
+              <div className={productGridClass}>
                 {displayedProducts.map((product, idx) => {
-                  const rawProduct = product as unknown as Record<string, unknown>;
+                  const rawProduct =
+                    product as unknown as Record<string, unknown>;
+
                   const rawId = rawProduct.id ?? rawProduct._id;
+
                   const itemKey =
                     typeof rawId === 'string' || typeof rawId === 'number'
                       ? String(rawId)
                       : product.slug || String(idx);
 
                   const imgSrc = getProductImage(product);
+
                   const {
                     regularPrice,
                     salePrice,
@@ -598,6 +737,7 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
                               <span className="text-gray-400 line-through font-semibold text-[11px] sm:text-xs">
                                 {formatPrice(regularPrice)}
                               </span>
+
                               <span>{formatPrice(salePrice!)}</span>
                             </span>
                           ) : (
@@ -620,14 +760,18 @@ export function ShopPage({ offersOnly = false }: ShopPageProps) {
               </div>
             )}
 
-            {/* Pagination (12 products per page) */}
-            <div className="mt-8">
-              <Pagination
-                page={meta.page}
-                totalPages={meta.totalPages}
-                onPageChange={(nextPage) => updateQuery({ page: nextPage })}
-              />
-            </div>
+            {/* Pagination */}
+            {!isLoading && meta.totalPages > 1 && (
+              <div className="mt-8">
+                <Pagination
+                  page={meta.page}
+                  totalPages={meta.totalPages}
+                  onPageChange={(nextPage) =>
+                    updateQuery({ page: nextPage })
+                  }
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

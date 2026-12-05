@@ -68,46 +68,13 @@ export class CategoryRepository {
         },
       },
       {
-        $lookup: {
-          from: COLLECTIONS.PRODUCTS,
-          let: { catId: '$_id' },
-          pipeline: [
-            {
-              $match: {
-                $expr: {
-                  $and: [
-                    { $eq: ['$categoryId', '$$catId'] },
-                    { $eq: ['$isActive', true] },
-                  ],
-                },
-              },
-            },
-            { $sort: { isFeatured: -1, createdAt: -1 } },
-            { $limit: 1 },
-            { $project: { images: 1 } },
-          ],
-          as: 'sampleProduct',
-        },
-      },
-      {
         $addFields: {
           productCount: {
             $ifNull: [{ $arrayElemAt: ['$productStats.count', 0] }, 0],
           },
-          image: {
-            $ifNull: [
-              '$image',
-              {
-                $arrayElemAt: [
-                  { $ifNull: [{ $arrayElemAt: ['$sampleProduct.images', 0] }, []] },
-                  0,
-                ],
-              },
-            ],
-          },
         },
       },
-      { $project: { productStats: 0, sampleProduct: 0 } },
+      { $project: { productStats: 0 } },
     ];
 
     return this.col.aggregate<CategoryWithCount>(pipeline).toArray();
