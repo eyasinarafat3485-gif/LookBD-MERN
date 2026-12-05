@@ -25,6 +25,7 @@ import { TrackOrderPage } from './pages/TrackOrderPage.tsx';
 import { AdminRoute } from './routes/AdminRoute.tsx';
 import { ProtectedRoute } from './routes/ProtectedRoute.tsx';
 import { ScrollToTop } from './components/common/ScrollToTop.tsx';
+import { SmoothScroll } from './components/common/SmoothScroll.tsx';
 
 export default function App() {
   return (
@@ -32,6 +33,7 @@ export default function App() {
       <UIProvider>
         <CartProvider>
           <BrowserRouter>
+            <SmoothScroll />
             <ScrollToTop />
             <Routes>
               <Route element={<MainLayout />}>
