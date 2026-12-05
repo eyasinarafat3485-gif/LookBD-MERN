@@ -73,9 +73,10 @@ export function HomePage() {
       <CategoryCarousel categories={categories} isLoading={isLoading} />
       <ProductSection
         title="Featured Products"
-        viewAllTo="/shop"
         products={featuredProducts}
         isLoading={isLoading}
+        hideViewMore
+        autoScroll
       />
       <LimitedOfferBanner products={offerProducts} isLoading={isLoading} />
       <ProductSection
