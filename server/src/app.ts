@@ -19,7 +19,11 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin: [
+        'http://localhost:5173',
+        'https://client-one-navy-11.vercel.app',
+        env.clientUrl,
+      ].filter(Boolean),
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       credentials: true,
     })

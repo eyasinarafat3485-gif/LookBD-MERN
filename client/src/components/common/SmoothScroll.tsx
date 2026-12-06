@@ -1,44 +1,31 @@
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import Lenis from 'lenis';
 
 export function SmoothScroll() {
-  const lenisRef = useRef<Lenis | null>(null);
-  const { pathname, search } = useLocation();
+    const { pathname } = useLocation();
 
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.1, // স্ক্রলিং স্পিড (১.০ থেকে ১.২ সবচেয়ে ন্যাচারাল লাগে)
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
+    useEffect(() => {
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+        });
 
-    lenisRef.current = lenis;
+        let animationFrameId: number;
 
-    let rafId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
+        function raf(time: number) {
+            lenis.raf(time);
+            animationFrameId = requestAnimationFrame(raf);
+        }
 
-    rafId = requestAnimationFrame(raf);
+        animationFrameId = requestAnimationFrame(raf);
 
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
+        return () => {
+            cancelAnimationFrame(animationFrameId);
+            lenis.destroy();
+        };
+    }, [pathname]);
 
-  // রাউট বা ক্যাটাগরি পরিবর্তন হলে সাথে সাথে টপে নিয়ে যাবে
-  useEffect(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo(0, 0);
-    }
-  }, [pathname, search]);
-
-  return null;
+    return null;
 }

@@ -39,11 +39,9 @@ export function ProductSection({
     const gap = 16; // gap-4 (16px)
     const stepWidth = firstCard ? firstCard.offsetWidth + gap : 250;
 
-    // ডানপাশের ডট (dotIdx >= activeDot) নাকি বামপাশের ডট (dotIdx < activeDot)
     const isMovingRight = dotIdx >= activeDot;
 
     if (isMovingRight) {
-      // ১টি করে ডান থেকে বামে (Next Product)
       const nextIndex = (activeIndex + 1) % products.length;
 
       if (nextIndex === 0) {
@@ -65,7 +63,6 @@ export function ProductSection({
 
       setActiveIndex(nextIndex);
     } else {
-      // ১টি করে বাম থেকে ডানে (Previous Product)
       const prevIndex = (activeIndex - 1 + products.length) % products.length;
 
       if (activeIndex === 0) {
@@ -136,19 +133,27 @@ export function ProductSection({
 
   return (
     <section className="max-w-7xl mx-auto sm:px-1 py-8">
-      <div className="flex items-center justify-between mb-5 border-b border-slate-200 pb-3">
-        <h2 className="text-xl sm:text-2xl font-heading font-bold text-ink mx-auto">
-          {title}
-        </h2>
-        {!hideViewMore && (
+      {hideViewMore ? (
+        <div className="flex items-center gap-4 mb-6">
+          <div className="flex-1 h-[1px] bg-slate-300" />
+          <h2 className="text-lg sm:text-xl font-heading font-bold uppercase tracking-wide text-ink text-center shrink-0">
+            {title}
+          </h2>
+          <div className="flex-1 h-[1px] bg-slate-300" />
+        </div>
+      ) : (
+        <div className="bg-[#FDF2EC] px-4 py-4 mb-4 flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-heading font-bold text-ink">
+            {title}
+          </h2>
           <Link
             to={viewAllTo}
             className="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3.5 py-1.5 rounded-[2px] shrink-0"
           >
             View More
           </Link>
-        )}
-      </div>
+        </div>
+      )}
 
       {autoScroll ? (
         isLoading ? (
@@ -185,8 +190,6 @@ export function ProductSection({
                 </div>
               ))}
             </div>
-
-            {/* নিচে মাত্র ৪টি Pagination Dots */}
             {dotCount > 1 && (
               <div className="flex items-center justify-center gap-2.5 mt-6">
                 {Array.from({ length: dotCount }).map((_, idx) => (

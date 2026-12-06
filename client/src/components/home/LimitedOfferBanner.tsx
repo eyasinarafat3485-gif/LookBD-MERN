@@ -26,7 +26,7 @@ export function LimitedOfferBanner({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_2.25fr] gap-3 items-stretch">
-        <Link
+        {/* <Link
           to="/offer"
           className="block rounded-[2px] overflow-hidden border border-slate-200 h-full"
         >
@@ -35,6 +35,23 @@ export function LimitedOfferBanner({
             alt="Limited Offers Banner"
             loading="lazy"
             className="w-full h-full object-cover hover:scale-[1.02] transition-transform"
+          />
+        </Link> */}
+
+        <Link
+          to="/offer"
+          className="relative block w-full rounded-[2px] overflow-hidden border border-slate-200 bg-[#EFEFEF] lg:h-full group"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute top-0 left-0 w-full h-[9%] bg-[#EFEFEF] z-10 pointer-events-none"
+          />
+
+          <img
+            src="https://lookbd.borbila.net/wp-content/uploads/2026/05/Blue-White-Minimalist-9.9-Super-Sale-Instagram-Story-scaled.jpg"
+            alt="Limited Offers Banner"
+            loading="lazy"
+            className="w-full h-auto lg:h-full object-contain lg:object-cover group-hover:scale-[1.02] transition-transform"
           />
         </Link>
         <div>
@@ -48,3 +65,5 @@ export function LimitedOfferBanner({
     </section>
   );
 }
+
+
