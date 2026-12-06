@@ -88,18 +88,32 @@ interface ReviewItem {
   id?: string;
   name?: string;
   userName?: string;
+  customerName?: string;
   user?: {
     name?: string;
     avatar?: string;
+    image?: string;
+    photo?: string;
+    role?: string;
+  };
+  userId?: {
+    name?: string;
+    avatar?: string;
+    image?: string;
+    photo?: string;
     role?: string;
   };
   role?: string;
   avatar?: string;
   userAvatar?: string;
+  image?: string;
   quote?: string;
   comment?: string;
   review?: string;
+  reviewText?: string;
+  text?: string;
   message?: string;
+  description?: string;
 }
 
 export function CustomerReviews() {
@@ -119,16 +133,16 @@ export function CustomerReviews() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Database এর reviews collection থেকে রিয়েল ডেটা লোড
+  // Database এর reviews collection থেকে রিয়েল ডেটা লোড
   useEffect(() => {
     let cancelled = false;
 
     async function fetchReviews() {
       setIsLoading(true);
       try {
-        const baseUrl = import.meta.env.VITE_API_URL || '/api';
-        const res = await fetch(`${baseUrl}/reviews`);
-        if (!res.ok) throw new Error('Failed to fetch reviews');
+        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const res = await fetch(`${baseUrl}/api/v1/reviews`);
+        if (!res.ok) throw new Error(`Failed to fetch reviews: ${res.status}`);
 
         const data = await res.json();
         const list: ReviewItem[] = Array.isArray(data)
@@ -157,7 +171,6 @@ export function CustomerReviews() {
   const visibleCount = isDesktop ? 2 : 1;
   const totalPages = Math.max(1, Math.ceil(reviews.length / visibleCount));
 
-  // স্ক্রিন রিসাইজ হলে activeIndex যেন রেঞ্জের বাইরে না যায়
   useEffect(() => {
     if (activeIndex >= totalPages) {
       setActiveIndex(0);
@@ -197,14 +210,40 @@ export function CustomerReviews() {
         </p>
       ) : (
         <div>
-          {/* 1st img: Mobile (1 col) | 2nd img: MD & LG (2 cols) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {visibleReviews.map((item, idx) => {
-              const name = item.name || item.userName || item.user?.name || 'Customer';
-              const role = item.role || item.user?.role || 'Verified Buyer';
-              const avatar = item.avatar || item.userAvatar || item.user?.avatar || '';
+              const name =
+                item.name ||
+                item.userName ||
+                item.customerName ||
+                item.user?.name ||
+                item.userId?.name ||
+                'Customer';
+              const role =
+                item.role ||
+                item.user?.role ||
+                item.userId?.role ||
+                'Verified Buyer';
+              const avatar =
+                item.avatar ||
+                item.userAvatar ||
+                item.image ||
+                item.user?.avatar ||
+                item.user?.image ||
+                item.user?.photo ||
+                item.userId?.avatar ||
+                item.userId?.image ||
+                item.userId?.photo ||
+                '';
               const quote =
-                item.quote || item.comment || item.review || item.message || '';
+                item.quote ||
+                item.comment ||
+                item.review ||
+                item.reviewText ||
+                item.text ||
+                item.message ||
+                item.description ||
+                '';
 
               return (
                 <div
@@ -219,7 +258,6 @@ export function CustomerReviews() {
                   {/* Bottom Row: Avatar (if exists), Name, Role & Large Light-Orange Quote Mark */}
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
-                      {/* Avatar না থাকলে পুরোপুরি skip করবে */}
                       {avatar && (
                         <img
                           src={avatar}

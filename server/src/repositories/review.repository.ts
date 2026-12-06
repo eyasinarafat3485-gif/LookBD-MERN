@@ -36,7 +36,13 @@ export class ReviewRepository {
     ]);
     return { reviews, total };
   }
-
+async findAll(limit = 12): Promise<ReviewDocument[]> {
+    return this.col
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .toArray();
+  }
   async create(
     data: Omit<ReviewDocument, '_id' | 'createdAt' | 'updatedAt'>
   ): Promise<ReviewDocument> {
